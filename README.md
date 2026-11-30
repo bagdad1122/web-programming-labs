@@ -31,3 +31,10 @@ composer install
 ./vendor/bin/pint --test
 ./vendor/bin/phpunit tests/Unit
 ```
+
+## Getting started
+
+1. Clone the repository.
+2. Install dependencies using Composer.
+3. Run unit tests to verify functionality.
+4. Check the GitHub Actions tab for CI results.
