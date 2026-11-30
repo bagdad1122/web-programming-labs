@@ -1,0 +1,167 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+
+class User {
+  +id: int
+  +name: string
+  +email: string
+  +password: string
+  +status: string
+  +register(): bool
+  +login(email: string, password: string): bool
+  +logout(): void
+  +updateProfile(name: string, email: string): bool
+  +viewTopics(): void
+}
+
+class Admin {
+  +adminCode: string
+  +permissionLevel: int
+  +lastActionAt: datetime
+  +department: string
+  +isSuperAdmin: bool
+  +banUser(userId: int): bool
+  +deletePost(postId: int): bool
+  +createCategory(name: string): bool
+  +deleteCategory(categoryId: int): bool
+  +viewStatistics(): void
+}
+
+class Role {
+  +id: int
+  +title: string
+  +description: string
+  +createdAt: datetime
+  +updatedAt: datetime
+  +createRole(): bool
+  +updateRole(): bool
+  +deleteRole(): bool
+  +assignToUser(userId: int): bool
+  +listPermissions(): void
+}
+
+class Category {
+  +id: int
+  +name: string
+  +description: string
+  +slug: string
+  +isActive: bool
+  +createCategory(): bool
+  +updateCategory(): bool
+  +deleteCategory(): bool
+  +getTopics(): list
+  +countTopics(): int
+}
+
+class Topic {
+  +id: int
+  +title: string
+  +content: text
+  +status: string
+  +createdAt: datetime
+  +createTopic(): bool
+  +updateTopic(): bool
+  +closeTopic(): bool
+  +pinTopic(): bool
+  +getPosts(): list
+}
+
+class Post {
+  +id: int
+  +content: text
+  +createdAt: datetime
+  +updatedAt: datetime
+  +isEdited: bool
+  +createPost(): bool
+  +updatePost(): bool
+  +deletePost(): bool
+  +markAsEdited(): void
+  +getAuthor(): User
+}
+
+class Report {
+  +id: int
+  +reason: string
+  +status: string
+  +createdAt: datetime
+  +resolvedAt: datetime
+  +createReport(): bool
+  +updateStatus(status: string): bool
+  +assignModerator(adminId: int): bool
+  +closeReport(): bool
+  +getReportDetails(): string
+}
+
+class AuthController {
+  +request: Request
+  +validator: Validator
+  +session: Session
+  +redirectUrl: string
+  +message: string
+  +showLoginForm(): void
+  +login(): Response
+  +register(): Response
+  +logout(): Response
+  +validateCredentials(): bool
+}
+
+class TopicController {
+  +request: Request
+  +validator: Validator
+  +topicService: TopicService
+  +message: string
+  +currentUserId: int
+  +index(): Response
+  +show(topicId: int): Response
+  +store(): Response
+  +update(topicId: int): Response
+  +destroy(topicId: int): Response
+}
+
+class PostController {
+  +request: Request
+  +validator: Validator
+  +postService: PostService
+  +message: string
+  +currentUserId: int
+  +store(topicId: int): Response
+  +edit(postId: int): Response
+  +update(postId: int): Response
+  +destroy(postId: int): Response
+  +moderate(postId: int): Response
+}
+
+class CategoryController {
+  +request: Request
+  +validator: Validator
+  +categoryService: CategoryService
+  +message: string
+  +currentAdminId: int
+  +index(): Response
+  +store(): Response
+  +update(categoryId: int): Response
+  +destroy(categoryId: int): Response
+  +show(categoryId: int): Response
+}
+
+Admin --|> User
+
+Role "1" o-- "0..*" User : assigns
+Category "1" o-- "0..*" Topic : contains
+Topic "1" *-- "0..*" Post : includes
+
+User "1" --> "0..*" Topic : creates
+User "1" --> "0..*" Post : writes
+User "1" --> "0..*" Report : sends
+Post "1" --> "0..*" Report : receives
+Admin "1" --> "0..*" Report : reviews
+
+AuthController --> User : manages
+TopicController --> Topic : manages
+TopicController --> Category : uses
+PostController --> Post : manages
+PostController --> Topic : uses
+CategoryController --> Category : manages
+CategoryController --> Admin : controlled by
+@enduml
