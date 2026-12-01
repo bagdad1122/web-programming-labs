@@ -17,9 +17,6 @@ return Application::configure(basePath: dirname(__DIR__))
             'forum.access' => CheckForumAccess::class,
         ]);
 
-        $middleware->validateCsrfTokens(except: [
-            'topics',
-        ]);
     })
 
     ->withExceptions(function (Exceptions $exceptions): void {

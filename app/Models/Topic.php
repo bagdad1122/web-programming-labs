@@ -4,25 +4,46 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Interfaces\ExportableInterface;
-use App\Traits\JsonExportTrait;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class Topic extends AbstractEntity implements ExportableInterface
+class Topic extends Model
 {
-    use JsonExportTrait;
+    use HasFactory;
 
-    public function __construct(
-        int $id,
-        string $createdAt,
-        private string $title,
-        private string $content,
-        private string $status
-    ) {
-        parent::__construct($id, $createdAt);
+    protected $fillable = [
+        'category_id',
+        'user_id',
+        'title',
+        'content',
+        'status',
+        'is_pinned',
+    ];
+
+    protected $casts = [
+        'is_pinned' => 'boolean',
+    ];
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
     }
 
-    public function getDetails(): string
+    public function user(): BelongsTo
     {
-        return "Topic #{$this->id}: {$this->title} ({$this->status})";
+        return $this->belongsTo(User::class);
+    }
+
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class);
+    }
+
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class)->withTimestamps();
     }
 }
