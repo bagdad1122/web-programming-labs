@@ -12,12 +12,12 @@ class CheckForumAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $role = $request->header('X-Forum-Role');
+        $user = $request->user();
 
-        if ($request->isMethod('post') && ! in_array($role, ['user', 'admin'], true)) {
+        if (! $user || $user->status !== 'active') {
             return response()->json([
                 'status' => 'access_denied',
-                'message' => 'Only registered users and administrators can create topics.',
+                'message' => 'Only active registered users can perform this action.',
             ], 403);
         }
 
