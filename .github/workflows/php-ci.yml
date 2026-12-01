@@ -1,4 +1,3 @@
-
 name: PHP CI Application
 
 on:
@@ -19,17 +18,39 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.2'
+          extensions: mbstring, dom, curl, fileinfo, sqlite3, pdo_sqlite, zip
+          coverage: none
+
+      - name: Copy environment files
+        run: |
+          cp .env.example .env
+          cp .env.example .env.testing
 
       - name: Install Dependencies
         run: composer install --no-interaction --prefer-dist
 
+      - name: Generate Application Key
+        run: |
+          php artisan key:generate
+          php artisan key:generate --env=testing
+
       - name: Lint code with Pint
         run: ./vendor/bin/pint --test
 
-      - name: Run unit tests
-        run: ./vendor/bin/phpunit tests/Unit
+      - name: Run Application Tests
+        run: php artisan test
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+          SESSION_DRIVER: array
+          CACHE_STORE: array
 
       - name: Demonstrate GitHub Secrets
         env:
           MY_SUPER_SECRET_KEY: ${{ secrets.MY_SUPER_SECRET_KEY }}
-        run: echo "Secret value:$MY_SUPER_SECRET_KEY"
+        run: |
+          if [ -n "$MY_SUPER_SECRET_KEY" ]; then
+            echo "GitHub Secret is configured successfully."
+          else
+            echo "GitHub Secret is not available."
+          fi
