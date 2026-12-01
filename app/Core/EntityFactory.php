@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Models\AbstractEntity;
+use App\Models\ForumUser as User;
 use App\Models\Topic;
-use App\Models\User;
 use InvalidArgumentException;
 
 class EntityFactory
